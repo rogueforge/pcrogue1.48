@@ -55,6 +55,7 @@ typedef unsigned char bool;
 #define AMULETLEVEL	26
 #define	NUMTHINGS	7	/* number of types of things */
 #define MAXPASS		13	/* upper limit on number of passages */
+#define MAXTELE		10000	/* tries at a place to teleport to */
 #define MAXNAME		20	/* Maximum Length of a scroll */
 /* Maximum number of randomly generated things */
 #define MAXITEMS	83
