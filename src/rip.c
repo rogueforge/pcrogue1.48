@@ -429,6 +429,7 @@ total_winner()
     oldpurse = purse;
     for (c = 'a', obj = pack; obj != NULL; c++, obj = next(obj))
     {
+	worth = 0;
 	switch (obj->o_type)
 	{
 	    when FOOD:
