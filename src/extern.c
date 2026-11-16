@@ -408,10 +408,10 @@ struct magic_item things[NUMTHINGS] = {
  * Common strings
  */
 char nullstr[] = { '\0' };
-char *typeahead = nullstr;
+char *type_ahead = nullstr;
 
 char *intense = " of intense white light";
-char *flash = "your %s gives off a flash%s";
+char *flash_msg = "your %s gives off a flash%s";
 char *it = "it";
 char *you = "you";
 char *no_mem = "Not enough Memory";

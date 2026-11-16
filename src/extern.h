@@ -52,11 +52,11 @@ extern bool	amulet, after, again, askme, door_stop, expert, fastmode,
 
 extern bool	p_know[], r_know[], s_know[], ws_know[];
 
-extern char	*a_names[], fruit[], *flash,
+extern char	*a_names[], fruit[], *flash_msg,
 		*he_man[], *helpcoms[], *helpobjs[],
 		home[], huh[], macro[], *intense, outbuf[], *p_colors[],
 		*prbuf, *r_stones[], *release, runch,
-		*typeahead, take, *w_names[], whoami[],
+		*type_ahead, take, *w_names[], whoami[],
 		*ws_made[], *ws_type[];
 
 extern byte	*_level, *_flags;

@@ -118,7 +118,7 @@ rand_seed()
  */
 flush_type()
 {
-    typeahead = "";
+    type_ahead = "";
     flushinp();
 }
 
@@ -185,8 +185,8 @@ readchar()
 {
     register byte ch;
 
-    if (*typeahead)
-	return (*typeahead++);
+    if (*type_ahead)
+	return (*type_ahead++);
     /*
      * Flush pending output before we block: 4.3 getch() does not
      * refresh (the PC drew to screen memory instantly and never

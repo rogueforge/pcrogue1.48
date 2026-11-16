@@ -519,17 +519,6 @@ THING	*find_mons(), *find_obj(), *get_item(), *new_item(),
 	*new_thing(), *wake_monster();
 struct room	*roomin();
 
-#ifdef NCURSES_VERSION
-/*
- * ncurses build: a few of the game's old global names collide with
- * ncurses functions.  <curses.h> is already included above, so
- * rename only the game's own uses -- the library keeps its
- * flash()/typeahead().
- */
-#define flash		rogue_flash
-#define typeahead	rogue_typeahead
-#endif
-
 #include "extern.h"
 
 /*
