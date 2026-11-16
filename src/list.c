@@ -128,5 +128,5 @@ register THING *item;
 	    return 1;
 	}
     }
-    return NULL;
+    return 0;
 }
