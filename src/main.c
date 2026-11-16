@@ -265,6 +265,9 @@ shell()
     register int pid;
     register char *sh;
     int ret_status;
+#ifdef SIGTSTP
+    int (*tstp)();
+#endif
 
     /*
      * Set the terminal back to original mode
@@ -273,6 +276,10 @@ shell()
     refresh();
     endwin();
     putchar('\n');
+#ifdef SIGTSTP
+    if ((tstp = signal(SIGTSTP, SIG_DFL)) == (int (*)()) SIG_IGN)
+	signal(SIGTSTP, SIG_IGN);
+#endif
     in_shell = TRUE;
     after = FALSE;
     sh = getenv("SHELL");
@@ -299,6 +306,9 @@ shell()
 	    continue;
 	signal(SIGINT, SIG_IGN);
 	signal(SIGQUIT, endit);
+#ifdef SIGTSTP
+	signal(SIGTSTP, tstp);
+#endif
 	printf("\n[Press return to continue]");
 	noecho();
 	crmode();
