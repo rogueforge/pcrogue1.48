@@ -28,6 +28,22 @@ byte ch, *chp;
 }
 
 /*
+ * update_mdest:
+ *	Called after picking up an object, before discarding it.
+ *	If this was the object of something's desire, that monster will
+ *	get mad and run at the hero
+ */
+update_mdest(obj)
+register THING *obj;
+{
+    register THING *mp;
+
+    for (mp = mlist; mp != NULL; mp = next(mp))
+	if (mp->t_dest == &obj->o_pos)
+	    mp->t_dest = &hero;
+}
+
+/*
  * add_pack:
  *	Pick up an object and add it to the pack.  If the argument is
  *	non-null use it as the linked_list pointer instead of gettting
@@ -40,6 +56,7 @@ bool silent;
     register THING *op, *lp;
     register bool exact, from_floor;
     register byte floor;
+    int discarded = 0;
 
     if (obj == NULL)
     {
@@ -75,8 +92,10 @@ bool silent;
 		    mvaddch(hero.y, hero.x, floor);
 		    chat(hero.y, hero.x) = floor;
 		}
+		update_mdest(obj);
 		discard(obj);
 		obj = op;
+		discarded = 1;
 		goto picked_up;
 	    }
 	}
@@ -170,8 +189,10 @@ bool silent;
 	if (exact && ISMULT(obj->o_type))
 	{
 	    op->o_count++;
+	    update_mdest(obj);
 	    discard(obj);
 	    obj = op;
+	    discarded = 1;
 	    goto picked_up;
 	}
 	if ((obj->l_prev = prev(op)) != NULL)
@@ -186,19 +207,8 @@ picked_up:
      * If this was the object of something's desire, that monster will
      * get mad and run at the hero
      */
-    for (op = mlist; op != NULL; op = next(op))
-	/*
-	 *  compiler bug: jll : 2-7-83
-	 *	It is stupid because it thinks the obj... is not an lvalue
-	 *	this may be true since there is no structure assignments,
-	 *	but still it should let you have the address??!!
-	 *
-	if (&obj->_o._o_pos == op->t_dest)
-	 *
-	 *  the following should do the same
-	 */
-	if ((op->t_dest->x == obj->o_pos.x) && (op->t_dest->y == obj->o_pos.y))
-	    op->t_dest = &hero;
+    if (!discarded)
+	update_mdest(obj);
 
     if (obj->o_type == AMULET)
     {
@@ -270,6 +280,7 @@ byte ch;
 		return;
 	    money(obj->o_goldval);
 	    detach(lvl_obj, obj);
+	    update_mdest(obj);
 	    discard(obj);
 	    proom->r_goldval = 0;
 	    break;
