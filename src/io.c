@@ -652,8 +652,7 @@ bool ison;
 getrc(rp, cp)
 int *rp, *cp;
 {
-    *rp = stdscr->_cury;	/* rogue.h remaps getyx() to us, so read the */
-    *cp = stdscr->_curx;	/* window's fields (no recursion) */
+    getyx(stdscr, *rp, *cp);
 }
 
 /*
