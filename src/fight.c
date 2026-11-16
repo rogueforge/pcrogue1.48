@@ -240,8 +240,8 @@ THING *mp;
 			else
 			{
 			    detach(pack, steal);
-			    discard(steal);
 			    msg(she_stole, inv_name(steal, TRUE));
+			    discard(steal);
 			}
 		    }
 		}
