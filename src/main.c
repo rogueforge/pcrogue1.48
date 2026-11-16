@@ -69,7 +69,7 @@ char **argv;
     while (--argc)
     {
 	curarg = *(++argv);
-	if (*curarg == '-' || *curarg == '/')
+	if (*curarg == '-')
 	{
 	    switch (curarg[1])
 	    {
