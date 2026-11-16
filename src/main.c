@@ -106,10 +106,10 @@ char **argv;
 	/*
 	 * Start up daemons and fuses
 	 */
-	daemon(doctor, 0);
+	start_daemon(doctor, 0);
 	fuse(swander, 0, WANDERTIME);
-	daemon(stomach, 0);
-	daemon(runners, 0);
+	start_daemon(stomach, 0);
+	start_daemon(runners, 0);
 	msg("Hello %s%s.", whoami,
 	    noterse(".  Welcome to the Dungeons of Doom"));
     }

@@ -54,10 +54,10 @@ int (*func)();
 }
 
 /*
- * daemon:
+ * start_daemon:
  *	Start a daemon, takes a function.
  */
-daemon(func, arg)
+start_daemon(func, arg)
 int (*func)(), arg;
 {
     register struct delayed_action *dev;

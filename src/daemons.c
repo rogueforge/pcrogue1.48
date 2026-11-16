@@ -44,7 +44,7 @@ doctor()
  */
 swander()
 {
-    daemon(rollwand, 0);
+    start_daemon(rollwand, 0);
 }
 
 /*
