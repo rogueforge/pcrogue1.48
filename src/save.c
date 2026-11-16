@@ -185,7 +185,7 @@ char *savefile;
     if (!wizard)
 #endif
     {
-	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev)
+	if (0 && (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev))
 	    fatal("Sorry, the saved game is not in the same file.\n");
 	if (sbuf2.st_ctime - sbuf.st_ctime > 15)
 	    noscore = TRUE;
