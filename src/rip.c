@@ -38,6 +38,35 @@ char monst;
     s_save[0] = '\0';			/* the game is over: nothing to save */
     is_saved = TRUE;
 
+    if (sc_fd >= 0)
+    {
+	if (noscore != TRUE && !lock_score())
+	    why = "was kept locked";
+	lseek(sc_fd, 0L, 0);
+	get_scores(top_ten);
+
+	if (noscore != TRUE && why == NULL)
+	{
+	    strncpy(his_score.sc_name, whoami, sizeof his_score.sc_name - 1);
+	    his_score.sc_name[sizeof his_score.sc_name - 1] = '\0';
+	    his_score.sc_gold = amount;
+	    his_score.sc_fate = flags ? flags : monst;
+	    his_score.sc_level = max_level;
+	    his_score.sc_rank = pstats.s_lvl;
+	    rank = add_scores(&his_score, top_ten);
+	}
+	if (rank > 0 && (getrlimit(RLIMIT_FSIZE, &lim) != 0
+	    || lim.rlim_cur >= sizeof top_ten))
+	{
+	    sigfillset(&set);
+	    sigprocmask(SIG_BLOCK, &set, &oset);
+	    lseek(sc_fd, 0L, 0);
+	    put_scores(top_ten);
+	    ftruncate(sc_fd, lseek(sc_fd, 0L, 1));
+	    sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
+	}
+	unlock_score();
+    }
     if (amount || flags || monst)
     {
 	if (norec)
@@ -55,32 +84,6 @@ char monst;
     if (sc_fd < 0)
 	return;
     printw("\n");
-    if (noscore != TRUE && !lock_score())
-	why = "was kept locked";
-    lseek(sc_fd, 0L, 0);
-    get_scores(top_ten);
-
-    if (noscore != TRUE && why == NULL)
-    {
-	strncpy(his_score.sc_name, whoami, sizeof his_score.sc_name - 1);
-	his_score.sc_name[sizeof his_score.sc_name - 1] = '\0';
-	his_score.sc_gold = amount;
-	his_score.sc_fate = flags ? flags : monst;
-	his_score.sc_level = max_level;
-	his_score.sc_rank = pstats.s_lvl;
-	rank = add_scores(&his_score, top_ten);
-    }
-    if (rank > 0 && (getrlimit(RLIMIT_FSIZE, &lim) != 0
-	|| lim.rlim_cur >= sizeof top_ten))
-    {
-	sigfillset(&set);
-	sigprocmask(SIG_BLOCK, &set, &oset);
-	lseek(sc_fd, 0L, 0);
-	put_scores(top_ten);
-	ftruncate(sc_fd, lseek(sc_fd, 0L, 1));
-	sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
-    }
-    unlock_score();
     pr_scores(rank, top_ten);
     if (why != NULL)
     {
