@@ -70,6 +70,7 @@ create_obj()
 {
     THING *obj;
     byte ch, bless;
+    register int had;
 
     if ((obj = new_item()) == NULL)
     {
@@ -160,7 +161,10 @@ create_obj()
 	msg("how much?");
 	get_num(&obj->o_goldval, stdscr);
     }
+    had = total;
     add_pack(obj, FALSE);
+    if (total == had && pack_char(obj) == '?')
+	discard(obj);
 }
 #endif
 
