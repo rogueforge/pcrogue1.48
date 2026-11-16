@@ -675,7 +675,6 @@ bool pr;
     /*
      * Get rid of the monster.
      */
-    remove_mon(&tp->t_pos, tp, TRUE);
     if (pr)
     {
 	addmsg("you have defeated ");
@@ -684,6 +683,7 @@ bool pr;
 	else
 	    msg("the %s", monsters[tp->t_type - 'A'].m_name);
     }
+    remove_mon(&tp->t_pos, tp, TRUE);
     /*
      * Do adjustments if he went up a level
      */
