@@ -130,6 +130,7 @@ wanderer()
     register struct room *rp;
     register THING *tp;
     coord cp;
+    register int cnt = 0;
 
     /*
      * can we allocate a new monster
@@ -138,6 +139,11 @@ wanderer()
 	return;
     do
     {
+	if (cnt++ >= 500)
+	{
+	    discard(tp);
+	    return;
+	}
 	i = rnd_room();
 	if ((rp = &rooms[i]) == proom)
 	    continue;
