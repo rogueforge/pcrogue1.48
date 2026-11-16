@@ -712,6 +712,13 @@ char drive;
 {
     initscr();
     getmaxyx(stdscr, LINES, COLS);
+    if (LINES < (COLS == 40 ? 25 : 24) || (COLS < 80 && COLS != 40))
+    {
+	endwin();
+	printf("\nSorry, rogue needs a terminal with at least 24 lines "
+	    "and 80 columns.\n");
+	exit(1);
+    }
     /*
      * NB: do NOT clamp curses' COLS/LINES below the real terminal size here.
      * curses' cursor optimisation assumes COLS is the physical width; making
