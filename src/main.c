@@ -180,17 +180,13 @@ int bw;
     {
 	extern int iscuron;
 	int ov, oc;
-	char *tp;
 
 	restore(sname);
 	/*
 	 * The image brought back the saving game's curses state: set it up
 	 * again for this terminal and repaint everything, as rogue 5.2 does.
 	 */
-	gettmode();
-	if ((tp = getenv("TERM")) == NULL)
-	    tp = Def_term;
-	setterm(tp);
+	setterm(getenv("TERM"));
 	setup();
 	clearok(curscr, TRUE);
 	iscuron = TRUE;
