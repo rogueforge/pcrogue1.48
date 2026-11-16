@@ -340,7 +340,7 @@ int r, c;
 coord *cp;
 {
     register int y, x;
-    bool appear = 0;
+    char appear = 0;
     byte ch;
 
     for (y = r - 1; y <= r + 1; y++)
