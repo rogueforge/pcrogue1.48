@@ -32,8 +32,12 @@ int	sc_fd = -1;			/* open score file, or -1 */
 open_score()
 {
     sc_fd = open(s_score, 2);
-    setuid(getuid());
-    setgid(getgid());
+    if ((setregid(getgid(), getgid()) < 0 || setreuid(getuid(), getuid()) < 0)
+	&& (getegid() != getgid() || geteuid() != getuid()))
+    {
+	perror("rogue");
+	exit(1);
+    }
 }
 
 /*
