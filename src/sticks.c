@@ -377,7 +377,7 @@ char *name;
     {
 	pos.y += dir->y;
 	pos.x += dir->x;
-	ch = winat(pos.y, pos.x);
+	ch = (offmap(pos.y, pos.x) ? ' ' : winat(pos.y, pos.x));
 	spotpos[i].s_pos = pos;
 	if ((spotpos[i].s_under = mvinch(pos.y, pos.x)) == dirch)
 	    spotpos[i].s_under = 0;

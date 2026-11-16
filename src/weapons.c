@@ -114,6 +114,12 @@ register int ydelta, xdelta;
 	 */
 	obj->o_pos.y += ydelta;
 	obj->o_pos.x += xdelta;
+	if (offmap(obj->o_pos.y, obj->o_pos.x))
+	{
+	    obj->o_pos.y -= ydelta;
+	    obj->o_pos.x -= xdelta;
+	    break;
+	}
 
 	if (step_ok(ch = winat(obj->o_pos.y, obj->o_pos.x)) && ch != DOOR)
 	{
