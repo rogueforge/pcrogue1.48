@@ -223,6 +223,10 @@ struct sc_ent *top10;
 	if (top10->sc_gold <= 0 || top10->sc_rank < 1 || top10->sc_rank > 21
 	    || top10->sc_fate < 0 || top10->sc_fate > 0377)
 	    break;
+	top10->sc_name[sizeof top10->sc_name - 1] = '\0';
+	for (ki = top10->sc_name; *ki != '\0'; ki++)
+	    if (*ki < ' ' || *ki > '~')
+		*ki = '?';
 	curl = 4 + ((COLS == 40) ? (i * 2) : i);
 	move(curl, 0);
 	printw("%d ", top10->sc_gold);
