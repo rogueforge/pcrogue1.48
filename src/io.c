@@ -474,9 +474,12 @@ getkey()
 {
     register int c;
 
+    keep_scr();
     while ((c = rdkey()) > 0377)
 	if (c == KEY_BACKSPACE)
 	    return ('\b');
+	else
+	    keep_scr();
     return (c);
 }
 
@@ -698,6 +701,7 @@ winit(drive)
 char drive;
 {
     initscr();
+    getmaxyx(stdscr, LINES, COLS);
     /*
      * NB: do NOT clamp curses' COLS/LINES below the real terminal size here.
      * curses' cursor optimisation assumes COLS is the physical width; making
@@ -853,4 +857,56 @@ int chr, cnt;
 {
     while (cnt-- > 0)
 	addch(chr);
+}
+
+/*
+ * keep_scr:
+ *	A curses that goes by the window is left with a screen of the
+ *	wrong size when the window changes, and makes it over, empty,
+ *	when the game comes back from a shell or from being stopped.
+ *	Keep the library's screen the size of the window, but no
+ *	smaller than the game's, keep a copy of what is on it, and put
+ *	that back whenever the screen has been made over.  ncurses
+ *	keeps what is on its screen when it changes its size, and
+ *	there this does nothing.  LINES and COLS are the library's
+ *	own from here on.
+ */
+#undef LINES
+#undef COLS
+
+keep_scr()
+{
+    static int ky, kx;
+    register int y, x;
+
+#ifdef NCURSES_VERSION
+    return;
+#endif
+    if (kw == NULL)
+    {
+	kw = newwin(rg_lines, rg_cols, 0, 0);
+	getmaxyx(stdscr, ky, kx);
+    }
+    if (LINES < rg_lines)
+	LINES = rg_lines;
+    if (COLS < rg_cols)
+	COLS = rg_cols;
+    getmaxyx(curscr, y, x);
+    if (y != LINES || x != COLS)
+    {
+	wresize(curscr, LINES, COLS);
+	wresize(stdscr, LINES, COLS);
+	ky = 0;
+    }
+    getmaxyx(stdscr, y, x);
+    if (y == ky && x == kx)
+	overwrite(stdscr, kw);
+    else
+    {
+	overwrite(kw, stdscr);
+	clearok(curscr, TRUE);
+	refresh();
+	ky = y;
+	kx = x;
+    }
 }

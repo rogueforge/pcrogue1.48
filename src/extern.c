@@ -313,6 +313,7 @@ int count = 0;				/* Number of times to repeat command */
 int fung_hit = 0;			/* Number of time fungi has hit */
 int quiet = 0;				/* Number of quiet turns */
 int food_left;				/* Amount of food in hero's stomach */
+int rg_lines, rg_cols;			/* Size of the screen */
 int group = 2;				/* Current group number */
 int hungry_state = 0;			/* How hungry is he */
 long seed;				/* Random number seed */
@@ -320,6 +321,7 @@ long seed;				/* Random number seed */
 char *_whoami;
 
 WINDOW *hw;				/* scratch window for overlays */
+WINDOW *kw;				/* A copy of the screen */
 
 coord oldpos;				/* Position before last look() call */
 coord delta;				/* Change indicated to get_dir() */

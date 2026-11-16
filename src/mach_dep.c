@@ -75,6 +75,13 @@ setup()
 	LINES = MAXLINES;
     if (COLS > MAXCOLS)
 	COLS = MAXCOLS;
+    sprintf(prbuf, "%d", LINES);
+    setenv("LINES", prbuf, 1);
+    sprintf(prbuf, "%d", COLS);
+    setenv("COLUMNS", prbuf, 1);
+#ifdef NCURSES_VERSION
+    resizeterm(LINES, COLS);
+#endif
     maxrow = 23;
     if (COLS == 40)
 	maxrow = 22;
@@ -188,9 +195,10 @@ readchar()
      * refresh (the PC drew to screen memory instantly and never
      * needed to).
      */
+    keep_scr();
     refresh();
     while ((ch = key_trans(rdkey())) > 0377)
-	continue;
+	keep_scr();
     if (ch == ESCAPE)
 	count = 0;
     return (ch);

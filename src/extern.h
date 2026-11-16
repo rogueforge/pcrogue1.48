@@ -16,6 +16,9 @@
 #define MAXLINES	25	/* maximum number of screen lines used */
 #define MAXCOLS		80	/* maximum number of screen columns used */
 
+#define LINES		rg_lines	/* the size of the screen, as */
+#define COLS		rg_cols		/* the game was started with */
+
 /*
  * procedure declarations
  */
@@ -30,7 +33,7 @@ extern char	*end_sb, *end_mem, *startmem;
 extern char	*_top, *_base;
 extern int	LINES, COLS;
 extern int	is_saved;
-extern WINDOW	*hw;			/* overlay scratch window */
+extern WINDOW	*hw, *kw;		/* overlay scratch window */
 extern int	reinit;
 extern int	revno, verno;
 extern int	is_me;
