@@ -261,7 +261,7 @@ register char monst;
 
     {
 	struct tm *lt, *localtime();
-	long now;
+	time_t now;
 
 	time(&now);
 	lt = localtime(&now);

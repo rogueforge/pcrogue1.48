@@ -103,7 +103,7 @@ rand_seed()
 #ifdef DEBUG
     return ++dnum;
 #else
-    return ((int) time((long *) 0) + getpid());
+    return ((int) time((time_t *) 0) + getpid());
 #endif
 }
 
