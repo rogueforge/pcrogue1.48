@@ -280,6 +280,7 @@ shell()
 	sleep(1);
     if (pid == 0)
     {
+	close(sc_fd);
 	signal(SIGINT, SIG_DFL);
 #ifdef SIGXFSZ
 	signal(SIGXFSZ, SIG_DFL);
