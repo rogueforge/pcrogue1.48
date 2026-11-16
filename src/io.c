@@ -397,6 +397,7 @@ char *message;
     wrefresh(scr);
     wait_for(' ');
     clearok(curscr, TRUE);		/* redraw all of the map on return */
+    touchwin(stdscr);
 }
 
 /*
