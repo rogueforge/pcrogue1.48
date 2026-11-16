@@ -77,7 +77,7 @@ extern char	*_whoami;
 THING	*moat();
 
 char	*brk(), *charge_str(), *ctime(), *getenv(), *inv_name(),
-	*killname(), *malloc(), *nothing(), *num(), *ring_num(),
+	*killname(), *malloc(), *noterse(), *nothing(), *num(), *ring_num(),
 	*sbrk(), *strcat(), *strcpy(), *tr_name(),
 	*vowelstr(), *calloc();
 
