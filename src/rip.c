@@ -10,6 +10,7 @@
 #include <signal.h>
 #include <unistd.h>
 #include <sys/time.h>
+#include <sys/resource.h>
 #include "rogue.h"
 
 /*
@@ -28,6 +29,7 @@ char monst;
     struct sc_ent his_score, top_ten[TOPSCORES];
     register int rank = 0;
     char *why = NULL;
+    struct rlimit lim;
 #endif
 
     norec = !rg_result(amount, flags, monst);
@@ -67,7 +69,8 @@ char monst;
 	his_score.sc_rank = pstats.s_lvl;
 	rank = add_scores(&his_score, top_ten);
     }
-    if (rank > 0)
+    if (rank > 0 && (getrlimit(RLIMIT_FSIZE, &lim) != 0
+	|| lim.rlim_cur >= sizeof top_ten))
     {
 	lseek(sc_fd, 0L, 0);
 	put_scores(top_ten);
