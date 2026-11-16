@@ -250,7 +250,7 @@ WINDOW *win;
 		continue;
 	    }
 	}
-	if (sp >= &buf[MAXINP] || !(isprint(c) || c == ' '))
+	if (sp >= &buf[MAXINP] || !(isprint((unsigned char) c) || c == ' '))
 	    putchar(CTRL('G'));
 	else
 	{
@@ -295,7 +295,7 @@ register char *str;
 	/*
 	 * Get option name
 	 */
-	for (sp = str; isalpha(*sp); sp++)
+	for (sp = str; isalpha((unsigned char) *sp); sp++)
 	    continue;
 	len = sp - str;
 	/*
@@ -345,7 +345,7 @@ register char *str;
 	/*
 	 * skip to start of next option name
 	 */
-	while (*sp && !isalpha(*sp))
+	while (*sp && !isalpha((unsigned char) *sp))
 	    sp++;
 	str = sp;
     }
@@ -391,16 +391,18 @@ char *fname;
 	/*
 	 * trim whitespace off the label
 	 */
-	for (lp = line; isspace(*lp); lp++)
+	for (lp = line; isspace((unsigned char) *lp); lp++)
 	    continue;
-	for (end = lp + strlen(lp) - 1; end >= lp && isspace(*end); end--)
+	for (end = lp + strlen(lp) - 1;
+	    end >= lp && isspace((unsigned char) *end); end--)
 	    *end = '\0';
 	/*
 	 * trim whitespace off the value
 	 */
-	for (; isspace(*val); val++)
+	for (; isspace((unsigned char) *val); val++)
 	    continue;
-	for (end = val + strlen(val) - 1; end >= val && isspace(*end); end--)
+	for (end = val + strlen(val) - 1;
+	    end >= val && isspace((unsigned char) *end); end--)
 	    *end = '\0';
 	/*
 	 * look it up and set it
@@ -464,7 +466,7 @@ register int len;
 	len = MAXINP;
     while (len--)
     {
-	if (isprint(*s2) || *s2 == ' ')
+	if (isprint((unsigned char) *s2) || *s2 == ' ')
 	    *s1++ = *s2;
 	s2++;
     }
@@ -499,6 +501,6 @@ lcase(str)
 register char *str;
 {
     for (; *str; str++)
-	if (isupper(*str))
+	if (isupper((unsigned char) *str))
 	    *str = tolower(*str);
 }
