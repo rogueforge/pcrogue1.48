@@ -90,6 +90,9 @@ setup()
      * Ignore an interrupt (CTRL-BREAK on the PC): Q quits.
      */
     signal(SIGHUP, auto_save);
+#ifdef SIGXFSZ
+    signal(SIGXFSZ, SIG_IGN);
+#endif
     signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, endit);
     crmode();				/* cbreak mode */
