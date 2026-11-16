@@ -13,6 +13,7 @@
 #include <signal.h>
 #include <time.h>
 #include <sys/file.h>
+#include <fcntl.h>
 #include "rogue.h"
 
 /*
@@ -31,7 +32,17 @@ int	sc_fd = -1;			/* open score file, or -1 */
  */
 open_score()
 {
-    sc_fd = open(s_score, 2);
+    register int i;
+
+    while ((i = open("/dev/null", O_RDWR)) >= 0 && i < 3)
+	continue;
+    if (i >= 3)
+	close(i);
+    if ((sc_fd = open(s_score, 2)) >= 0 && sc_fd < 3)
+    {
+	close(sc_fd);
+	sc_fd = -1;
+    }
     if ((setregid(getgid(), getgid()) < 0 || setreuid(getuid(), getuid()) < 0)
 	&& (getegid() != getgid() || geteuid() != getuid()))
     {
