@@ -117,6 +117,8 @@ bool silent;
 	    detach(lvl_obj, obj);
 	    mvaddch(hero.y, hero.x, floor);
 	    chat(hero.y, hero.x) = floor;
+	    update_mdest(obj);
+	    discard(obj);
 	    msg("the scroll turns to dust%s.", noterse(" as you pick it up"));
 	    return;
 	}
