@@ -160,13 +160,19 @@ bool drop;
  *	Format a message, using the short form when messages are
  *	terse.
  */
-chopmsg(s, shmsg, lnmsg, arg1, arg2, arg3)
-char *s, *shmsg, *lnmsg;
-int arg1, arg2, arg3;
+chopmsg(char *s, char *shmsg, char *lnmsg, ...)
 {
-    sprintf(s, lnmsg, arg1, arg2, arg3);
+    va_list ap;
+
+    va_start(ap, lnmsg);
+    vsprintf(s, lnmsg, ap);
+    va_end(ap);
     if (terse || expert)
-	sprintf(s, shmsg, arg1, arg2, arg3);
+    {
+	va_start(ap, lnmsg);
+	vsprintf(s, shmsg, ap);
+	va_end(ap);
+    }
 }
 
 /*

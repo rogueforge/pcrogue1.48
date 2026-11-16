@@ -24,24 +24,27 @@ static int newpos = 0;
 
 /* VARARGS1 */
 
-ifterse(tfmt, fmt, a1, a2, a3, a4, a5)
-char *tfmt, *fmt;
-int a1, a2, a3, a4, a5;
+ifterse(char *tfmt, char *fmt, ...)
 {
+    va_list ap;
+
+    va_start(ap, fmt);
     if (expert)
-	msg(tfmt, a1, a2, a3, a4, a5);
+	doadd(tfmt, ap);
     else
-	msg(fmt, a1, a2, a3, a4, a5);
+	doadd(fmt, ap);
+    va_end(ap);
+    endmsg();
 }
 
 /*
  * msg:
  *	Display a message at the top of the screen.
  */
-msg(fmt, a1, a2, a3, a4, a5)
-char *fmt;
-int a1, a2, a3, a4, a5;
+msg(char *fmt, ...)
 {
+    va_list ap;
+
     /*
      * if the string is "", just clear the line
      */
@@ -55,7 +58,9 @@ int a1, a2, a3, a4, a5;
     /*
      * otherwise add to the message and flush it out
      */
-    doadd(fmt, a1, a2, a3, a4, a5);
+    va_start(ap, fmt);
+    doadd(fmt, ap);
+    va_end(ap);
     endmsg();
 }
 
@@ -64,11 +69,13 @@ int a1, a2, a3, a4, a5;
  *	Add things to the current message
  */
 /* VARARGS1 */
-addmsg(fmt, a1, a2, a3, a4, a5)
-char *fmt;
-int a1, a2, a3, a4, a5;
+addmsg(char *fmt, ...)
 {
-    doadd(fmt, a1, a2, a3, a4, a5);
+    va_list ap;
+
+    va_start(ap, fmt);
+    doadd(fmt, ap);
+    va_end(ap);
 }
 
 /*
@@ -166,11 +173,11 @@ char *msg;
  * doadd:
  *	Perform an add onto the message buffer
  */
-doadd(fmt, a1, a2, a3, a4, a5)
+doadd(fmt, args)
 char *fmt;
-int a1, a2, a3, a4, a5;
+va_list args;
 {
-    sprintf(&msgbuf[newpos], fmt, a1, a2, a3, a4, a5);
+    vsprintf(&msgbuf[newpos], fmt, args);
     newpos = strlen(msgbuf);
 }
 

@@ -328,11 +328,13 @@ leave()
  * fatal:
  *	exit with a message
  */
-fatal(msg, arg)
-char *msg;
-int arg;
+fatal(char *msg, ...)
 {
+    va_list ap;
+
     endwin();
-    printf(msg, arg);			/* curses is off now: plain stdio */
+    va_start(ap, msg);
+    vprintf(msg, ap);			/* curses is off now: plain stdio */
+    va_end(ap);
     exit(0);
 }
