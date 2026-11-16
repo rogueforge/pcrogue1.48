@@ -92,6 +92,8 @@ char **argv;
 	restore(savfile);		/* how the game started, and its keys */
     winit();
     hw = newwin(LINES, COLS, 0, 0);	/* overlay window (after initscr) */
+    if ((env = getenv("SEED")) != NULL && atoi(env) > 0 && savfile == 0)
+	dnum = atoi(env);
     if (dnum == 0)
 	dnum = rand_seed();
     seed = dnum;
@@ -111,8 +113,11 @@ char **argv;
     fuse(swander, 0, WANDERTIME);
     start_daemon(stomach, 0);
     start_daemon(runners, 0);
-    msg("Hello %s%s.", whoami,
-	noterse(".  Welcome to the Dungeons of Doom"));
+    if (env != NULL)
+	msg("Hello %s, welcome to dungeon #%d", whoami, dnum);
+    else
+	msg("Hello %s%s.", whoami,
+	    noterse(".  Welcome to the Dungeons of Doom"));
     playit();
 }
 

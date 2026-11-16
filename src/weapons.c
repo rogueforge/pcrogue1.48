@@ -341,6 +341,9 @@ THING *obj;
  */
 tick_pause()
 {
+    register char *env;
+
     refresh();			/* show the frame (the PC drew at once) */
-    nap(50);			/* then pause (the PC spun on its timer) */
+    if ((env = getenv("ROGUE_NOANIM")) == NULL || *env == '\0')
+	nap(50);		/* then pause (the PC spun on its timer) */
 }
