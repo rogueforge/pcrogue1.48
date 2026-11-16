@@ -205,7 +205,8 @@ do_zap()
 
 	    ws_know[WS_MISSILE] = TRUE;
 	    bolt.o_type = '*';
-	    bolt.o_hurldmg = "1d8";
+	    bolt.o_damage = bolt.o_hurldmg = "1d8";
+	    bolt.o_enemy = 0;
 	    bolt.o_hplus = 1000;
 	    bolt.o_dplus = 1;
 	    bolt.o_flags = ISMISL;
