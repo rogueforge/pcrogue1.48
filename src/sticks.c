@@ -419,7 +419,7 @@ def:
 				spotpos[i].s_under = mvinch(pos.y, pos.x);
 			}
 		    }
-		    else if (ch != 'X' || tp->t_disguise == 'X')
+		    else if (tp->t_type != 'X' || tp->t_disguise == 'X')
 		    {
 			if (start == &hero)
 			    start_run(&pos);
