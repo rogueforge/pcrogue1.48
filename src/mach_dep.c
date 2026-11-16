@@ -221,7 +221,6 @@ unsigned nbytes;
 int clrflag;
 {
     register char *newaddr;
-    char *sbrk();
 
     newaddr = sbrk(nbytes);
     if (newaddr == (char *) -1)

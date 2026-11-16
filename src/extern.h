@@ -10,6 +10,7 @@
  */
 
 #include <stdarg.h>
+#include <unistd.h>
 
 #define MAXSTR		80	/* maximum length of strings */
 #define MAXLINES	25	/* maximum number of screen lines used */
@@ -19,7 +20,6 @@
  * procedure declarations
  */
 char	*balloc();
-char	*sbrk();
 
 /*
  * Now all the global variables
@@ -76,9 +76,9 @@ extern char	*_whoami;
 
 THING	*moat();
 
-char	*brk(), *charge_str(), *ctime(), *getenv(), *inv_name(),
+char	*charge_str(), *ctime(), *getenv(), *inv_name(),
 	*killname(), *malloc(), *noterse(), *nothing(), *num(), *ring_num(),
-	*sbrk(), *strcat(), *strcpy(), *tr_name(),
+	*strcat(), *strcpy(), *tr_name(),
 	*vowelstr(), *calloc();
 
 int	msg(char *fmt, ...), addmsg(char *fmt, ...),

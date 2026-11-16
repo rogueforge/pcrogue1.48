@@ -18,7 +18,6 @@
 typedef struct stat STAT;
 
 extern char version[], encstr[];
-char *sbrk();
 
 STAT sbuf;			/* stat of the save file, taken when we save */
 
@@ -108,7 +107,7 @@ register FILE *savef;
     fstat(fileno(savef), &sbuf);
     fwrite("junk", 1, 5, savef);
     fseek(savef, 0L, 0);
-    encwrite(version, (unsigned) (sbrk(0) - version), savef);
+    encwrite(version, (unsigned) ((char *) sbrk(0) - version), savef);
     if (ferror(savef))
     {
 	fclose(savef);
