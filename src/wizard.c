@@ -58,7 +58,7 @@ whatis()
      */
     if (obj->o_enemy)
 	obj->o_flags |= ISREVEAL;
-    msg(inv_name(obj, FALSE));
+    msg("%s", inv_name(obj, FALSE));
 }
 
 #ifdef WIZARD
