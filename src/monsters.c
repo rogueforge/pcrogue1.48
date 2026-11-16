@@ -244,6 +244,8 @@ pick_mons()
 
     while (--cp >= lvl_mons && rnd(10))
 	;
+    while (cp >= lvl_mons && *cp == ' ')
+	cp--;
     if (cp < lvl_mons)
 	return 'M';
     return *cp;
