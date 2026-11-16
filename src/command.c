@@ -168,7 +168,7 @@ get_prefix()
 	case 'q': case 'r': case 's': case 'z':
 	case 't': case '.':
 #ifdef WIZARD
-	case CTRL(D): case 'C':
+	case CTRL('D'): case 'C':
 #endif WIZARD
 	    break;
 	default:
@@ -244,14 +244,14 @@ execcom()
 		else
 		    after = FALSE;
 	    when 'D': after = FALSE; discovered();
-	    when CTRL(T):
+	    when CTRL('T'):
 		after = FALSE;
 		msg((expert ^= 1)
 		    ? "Ok, I'll be brief"
 		    : "Goodie, I can use big words again!");
 	    when 'F': after = FALSE; do_macro(macro, MACROSZ);
-	    when CTRL(F): after = FALSE; typeahead = macro;
-	    when CTRL(R): after = FALSE; msg(huh);
+	    when CTRL('F'): after = FALSE; typeahead = macro;
+	    when CTRL('R'): after = FALSE; msg(huh);
 	    when 'v':
 		after = FALSE;
 		msg("Rogue version %d.%d (Mr. Mctesq was here)", revno, verno);
@@ -272,7 +272,7 @@ execcom()
 			    tr_name(flat(lookat.y, lookat.x) & F_TMASK));
 		}
 	    when 'o': after = FALSE; option();
-	    when CTRL(L):
+	    when CTRL('L'):
 		after = FALSE;
 		/*
 		 * Redraw a corrupted screen (curses needs this; the PC

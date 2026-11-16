@@ -88,24 +88,8 @@ typedef unsigned char bool;
 #define free_list(a)	_free_list(&a)
 #define max(a, b)	((a) > (b) ? (a) : (b))
 #define on(thing, flag)	(((thing).t_flags & (flag)) != 0)
-#ifndef CTRL			/* 4.3 BSD <sgtty.h> already defines CTRL */
-#define CTRL(ch)	('ch' & 037)
-#endif
-#ifdef NCURSES_VERSION
-/*
- * ncurses build: modern ANSI cpp won't substitute the arg inside the
- * pre-ANSI 'ch' char literal (every CTRL(x) would collapse to one value),
- * so map the letters the game uses to their control codes explicitly.
- */
 #undef CTRL
-#define CTRL(c)		CTRL_##c
-#define CTRL_D		004
-#define CTRL_F		006
-#define CTRL_G		007
-#define CTRL_L		014
-#define CTRL_R		022
-#define CTRL_T		024
-#endif
+#define CTRL(ch)	(ch & 037)
 #define GOLDCALC	(rnd(50 + 10 * level) + 2)
 #define ISRING(h, r)	(cur_ring[h] != NULL && cur_ring[h]->o_which == r)
 #define ISWEARING(r)	(ISRING(LEFT, r) || ISRING(RIGHT, r))
