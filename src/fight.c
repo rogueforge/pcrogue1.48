@@ -204,7 +204,7 @@ THING *mp;
 			purse -= GOLDCALC + GOLDCALC + GOLDCALC + GOLDCALC;
 		    if (purse < 0)
 			purse = 0;
-		    remove(&mp->t_pos, mp, FALSE);
+		    remove_mon(&mp->t_pos, mp, FALSE);
 		    if (purse != lastpurse)
 			msg("your purse feels lighter");
 		}
@@ -226,7 +226,7 @@ THING *mp;
 			    steal = obj;
 		    if (steal != NULL)
 		    {
-			remove(&mp->t_pos, mp, FALSE);
+			remove_mon(&mp->t_pos, mp, FALSE);
 			inpack--;
 			if (steal->o_count > 1 && steal->o_group == 0)
 			{
@@ -587,10 +587,10 @@ register char *mname, *does, *did;
 }
 
 /*
- * remove:
+ * remove_mon:
  *	Remove a monster from the screen
  */
-remove(mp, tp, waskill)
+remove_mon(mp, tp, waskill)
 register coord *mp;
 THING *tp;
 bool waskill;
@@ -675,7 +675,7 @@ bool pr;
     /*
      * Get rid of the monster.
      */
-    remove(&tp->t_pos, tp, TRUE);
+    remove_mon(&tp->t_pos, tp, TRUE);
     if (pr)
     {
 	addmsg("you have defeated ");

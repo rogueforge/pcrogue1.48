@@ -522,13 +522,12 @@ struct room	*roomin();
 #ifdef NCURSES_VERSION
 /*
  * ncurses build: a few of the game's old global names collide with
- * ncurses/stdio functions.  <curses.h> is already included above, so
+ * ncurses functions.  <curses.h> is already included above, so
  * rename only the game's own uses -- the library keeps its
- * flash()/typeahead()/remove().
+ * flash()/typeahead().
  */
 #define flash		rogue_flash
 #define typeahead	rogue_typeahead
-#define remove		rogue_remove
 #endif
 
 #include "extern.h"
