@@ -58,7 +58,7 @@ bool silent;
      * to see if there is something in the same group and if there is then
      * increment the count.
      */
-    floor = (proom->r_flags & ISGONE) ? PASSAGE : FLOOR;
+    floor = (proom != NULL && (proom->r_flags & ISGONE)) ? PASSAGE : FLOOR;
     if (obj->o_group)
     {
 	for (op = pack; op != NULL; op = next(op))
@@ -413,7 +413,7 @@ register int value;
 {
     register byte floor;
 
-    floor = (proom->r_flags & ISGONE) ? PASSAGE : FLOOR;
+    floor = (proom != NULL && (proom->r_flags & ISGONE)) ? PASSAGE : FLOOR;
     purse += value;
     mvaddch(hero.y, hero.x, floor);
     chat(hero.y, hero.x) = floor;
