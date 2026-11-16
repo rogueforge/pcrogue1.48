@@ -13,6 +13,7 @@
 #include <signal.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <fcntl.h>
 #include "rogue.h"
 
 typedef struct stat STAT;
@@ -73,6 +74,8 @@ char *savename;
 {
     register FILE *savef;
     register char answer;
+    register int fd;
+    STAT sbuf2;
 
     if ((savef = fopen(savename, "r")) != NULL)
     {
@@ -82,8 +85,11 @@ char *savename;
 	msg("");
 	if (answer != 'y' && answer != 'Y')
 	    return (-2);
+	if (stat(savename, &sbuf2) >= 0 && (sbuf2.st_mode & S_IFMT) == S_IFREG)
+	    unlink(savename);
     }
-    if ((savef = fopen(savename, "w")) == NULL)
+    fd = open(savename, O_WRONLY|O_CREAT|O_EXCL, 0400);
+    if ((savef = fd < 0 ? NULL : fdopen(fd, "w")) == NULL)
     {
 	msg("Could not create %s", savename);
 	return (-2);
