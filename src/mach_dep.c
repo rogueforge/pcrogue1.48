@@ -87,15 +87,11 @@ setup()
     signal(SIGQUIT, endit);
     crmode();				/* cbreak mode */
     noecho();				/* echo off */
-#ifdef NCURSES_VERSION
     /*
-     * Modern ncurses tier (sketch -- only compiled when built against
-     * ncurses, so the 4.3 build is untouched):
      *   keypad() -- arrow / keypad / function keys arrive as KEY_* codes,
      *		    which readchar() maps to command letters via key_trans().
      */
     keypad(stdscr, TRUE);
-#endif
 }
 
 /*
@@ -122,13 +118,12 @@ flush_type()
     flushinp();
 }
 
-#ifdef NCURSES_VERSION
 /*
- * key_trans (sketch):
- *	Map the ncurses KEY_* codes for the arrow pad, keypad corners and
- *	function keys onto rogue command letters -- the modern replacement
- *	for the IBM scan-code table (the old xtab[]).  Ordinary keys
- *	pass straight through.  Only compiled on an ncurses build.
+ * key_trans:
+ *	Map the curses KEY_* codes for the arrow pad, keypad corners and
+ *	function keys onto rogue command letters -- the replacement for
+ *	the IBM scan-code table (the old xtab[]).  Ordinary keys pass
+ *	straight through; keys with no letter come back above 0377.
  */
 static
 key_trans(k)
@@ -144,23 +139,24 @@ int k;
 	case KEY_PPAGE: case KEY_A3:		return 'u';	/* up-right */
 	case KEY_END: case KEY_LL: case KEY_C1:	return 'b';	/* down-left */
 	case KEY_NPAGE: case KEY_C3:		return 'n';	/* down-right */
-	case KEY_B2:				return '.';	/* keypad centre = rest */
-	case KEY_IC:				return '>';	/* insert -> descend */
-	case KEY_DC:				return 's';	/* delete -> search */
+	case KEY_B2:				return '.';	/* rest */
+	case KEY_IC:				return 'f';	/* find */
+	case KEY_DC:				return 's';	/* search */
 	case KEY_F(1):				return '?';
 	case KEY_F(2):				return '/';
 	case KEY_F(3):				return 'a';	/* again */
-	case KEY_F(4):				return 022;	/* ^R redraw */
+	case KEY_F(4):				return 022;	/* repeat msg */
 	case KEY_F(5):				return 'c';	/* call */
 	case KEY_F(6):				return 'D';	/* discovered */
 	case KEY_F(7):				return 'i';	/* inventory */
-	case KEY_F(8):				return '^';	/* identify trap */
-	case KEY_F(9):				return 006;	/* ^F run macro */
+	case KEY_F(8):				return '^';	/* trap id */
+	case KEY_F(9):				return 006;	/* do macro */
 	case KEY_F(10):				return '!';	/* shell */
+	case KEY_BACKSPACE:			return '\b';
+	case KEY_ENTER:				return '\r';
 	default:				return k;
     }
 }
-#endif
 
 /*
  * rdkey:
@@ -183,7 +179,7 @@ rdkey()
  */
 readchar()
 {
-    register byte ch;
+    register int ch;
 
     if (*type_ahead)
 	return (*type_ahead++);
@@ -193,16 +189,8 @@ readchar()
      * needed to).
      */
     refresh();
-    ch = rdkey();
-#ifdef NCURSES_VERSION
-    /*
-     * Sketch: fold arrow/function keys into command letters.  NOTE -- a
-     * real port must capture getch() into an int first (KEY_* codes are
-     * > 255 and do not fit in a byte); the shared byte-ch path above is
-     * left untouched here.
-     */
-    ch = key_trans(ch);
-#endif
+    while ((ch = key_trans(rdkey())) > 0377)
+	continue;
     if (ch == ESCAPE)
 	count = 0;
     return (ch);

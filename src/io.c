@@ -422,7 +422,7 @@ int size;
     while (ret == 1)
     {
 	refresh();		/* show the prompt + typed text (getch won't) */
-	switch (ch = rdkey())
+	switch (ch = getkey())
 	{
 	    case ESCAPE:
 		while (str != retstr)
@@ -463,6 +463,21 @@ int size;
 	}
     }
     return ret;
+}
+
+/*
+ * getkey:
+ *	Read a key for getinfo(), passing over the function keys and
+ *	taking the backspace key for a backspace.
+ */
+getkey()
+{
+    register int c;
+
+    while ((c = rdkey()) > 0377)
+	if (c == KEY_BACKSPACE)
+	    return ('\b');
+    return (c);
 }
 
 /*
