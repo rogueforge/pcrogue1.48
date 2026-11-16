@@ -23,16 +23,23 @@ score(amount, flags, monst)
 int amount, flags;
 char monst;
 {
+    bool norec;
 #ifndef WIZARD
     struct sc_ent his_score, top_ten[TOPSCORES];
     register int rank = 0;
     char *why = NULL;
+#endif
 
+    norec = !rg_result(amount, flags, monst);
+#ifndef WIZARD
     s_save[0] = '\0';			/* the game is over: nothing to save */
     is_saved = TRUE;
 
     if (amount || flags || monst)
     {
+	if (norec)
+	    mvaddstr(LINES - 2, 0,
+		"Sorry, no record of this game could be written.");
 	move(LINES - 1, 0);
 	cursor(TRUE);
 
@@ -382,7 +389,8 @@ total_winner()
     printw("admitted to the fighters guild.\n\n\n");
 #endif MINROG
     mvaddstr(LINES - 1, 0, "--Press space to continue--");
-    wait_for(' ');
+    refresh();
+    rg_space();
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;
@@ -465,7 +473,7 @@ total_winner()
     }
     move(c - 'a' + 1, 0);
     printw("   %5u  Gold Pieces          ", oldpurse);
-    score(purse, 2);
+    score(purse, 2, 0);
     endwin();		/* restore the terminal (cooked/echo) before leaving */
     exit(0);
 }

@@ -88,34 +88,32 @@ char **argv;
 	else if (savfile == 0)
 	    savfile = curarg;
     }
-    if (savfile == 0)
-    {
-	savfile = 0;
-	winit();
-	hw = newwin(LINES, COLS, 0, 0);	/* overlay window (after initscr) */
-	if (dnum == 0)
-	    dnum = rand_seed();
-	seed = dnum;
+    if (savfile != 0)
+	restore(savfile);		/* how the game started, and its keys */
+    winit();
+    hw = newwin(LINES, COLS, 0, 0);	/* overlay window (after initscr) */
+    if (dnum == 0)
+	dnum = rand_seed();
+    seed = dnum;
 
-	init_player();			/* Set up initial player stats */
-	init_things();			/* Set up probabilities of things */
-	init_names();			/* Set up names of scrolls */
-	init_colors();			/* Set up colors of potions */
-	init_stones();			/* Set up stone settings of rings */
-	init_materials();		/* Set up materials of wands */
-	setup();
-	new_level();			/* Draw current level */
-	/*
-	 * Start up daemons and fuses
-	 */
-	start_daemon(doctor, 0);
-	fuse(swander, 0, WANDERTIME);
-	start_daemon(stomach, 0);
-	start_daemon(runners, 0);
-	msg("Hello %s%s.", whoami,
-	    noterse(".  Welcome to the Dungeons of Doom"));
-    }
-    playit(savfile);
+    init_player();			/* Set up initial player stats */
+    init_things();			/* Set up probabilities of things */
+    init_names();			/* Set up names of scrolls */
+    init_colors();			/* Set up colors of potions */
+    init_stones();			/* Set up stone settings of rings */
+    init_materials();		/* Set up materials of wands */
+    setup();
+    new_level();			/* Draw current level */
+    /*
+     * Start up daemons and fuses
+     */
+    start_daemon(doctor, 0);
+    fuse(swander, 0, WANDERTIME);
+    start_daemon(stomach, 0);
+    start_daemon(runners, 0);
+    msg("Hello %s%s.", whoami,
+	noterse(".  Welcome to the Dungeons of Doom"));
+    playit();
 }
 
 /*
@@ -172,35 +170,11 @@ register int number, sides;
  *	The main loop of the program.  Loop until the game is over,
  *	refreshing things and looking at the proper times.
  */
-playit(sname, bw)
-char *sname;
-int bw;
+playit()
 {
-    if (sname)
-    {
-	extern int iscuron;
-	int ov, oc;
-
-	restore(sname);
-	/*
-	 * The image brought back the saving game's curses state: set it up
-	 * again for this terminal and repaint everything, as rogue 5.2 does.
-	 */
-	setterm(getenv("TERM"));
-	setup();
-	clearok(curscr, TRUE);
-	iscuron = TRUE;
-	cursor(FALSE);
-	mpos = 0;
-	ifterse1("%s, Welcome back!",
-	    "Hello %s, Welcome back to the Dungeons of Doom!", whoami);
-    }
-    else
-    {
-	oldpos.x = hero.x;
-	oldpos.y = hero.y;
-	oldrp = roomin(&hero);
-    }
+    oldpos.x = hero.x;
+    oldpos.y = hero.y;
+    oldrp = roomin(&hero);
 #ifdef ME
     is_me = (strcmp(ME, whoami) == 0 || strcmp("Mr. Mctesq", whoami) == 0);
 #endif
@@ -269,6 +243,16 @@ shell()
     int (*tstp)();
 #endif
 
+    /*
+     * A saved game being played back runs no shell and leaves the
+     * terminal alone: it only takes the keys that ended the one it ran
+     */
+    if (rg_playing())
+    {
+	after = FALSE;
+	wait_for('\n');
+	return;
+    }
     /*
      * Set the terminal back to original mode
      */
@@ -341,6 +325,8 @@ fatal(char *msg, ...)
 {
     va_list ap;
 
+    if (rg_playing())		/* a file being played back is cut short */
+	rg_refuse("Sorry, saved game was not played back.");
     endwin();
     va_start(ap, msg);
     vprintf(msg, ap);			/* curses is off now: plain stdio */

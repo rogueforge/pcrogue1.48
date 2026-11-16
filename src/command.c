@@ -118,6 +118,8 @@ get_prefix()
 	}
 	else
 	{
+	    if (*type_ahead == '\0')	/* a command can be saved from */
+		rg_safe();
 	    for (retch = 0; retch == 0;)
 	    {
 		switch (ch = com_char())

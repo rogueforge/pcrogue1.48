@@ -473,13 +473,20 @@ int size;
 getkey()
 {
     register int c;
+    char k;
 
+    if (rg_replay(&k))			/* a key of a saved game */
+	return ((unsigned char) k);
     keep_scr();
     while ((c = rdkey()) > 0377)
 	if (c == KEY_BACKSPACE)
-	    return ('\b');
+	{
+	    c = '\b';
+	    break;
+	}
 	else
 	    keep_scr();
+    rg_key(c);
     return (c);
 }
 
@@ -618,6 +625,8 @@ int msec;
 {
     struct timeval tv;
 
+    if (rg_playing())			/* a saved game is not shown */
+	return;
     tv.tv_sec = msec / 1000;
     tv.tv_usec = (msec % 1000) * 1000;
     select(0, (int *) 0, (int *) 0, (int *) 0, &tv);
@@ -642,7 +651,8 @@ register int count, val;
  */
 beep()
 {
-    putchar('\007');
+    if (!rg_playing())			/* a saved game is not heard */
+	putchar('\007');
 }
 
 

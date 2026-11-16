@@ -73,7 +73,7 @@ new_level()
 	if (i++ > 100)
 	{
 	    i = 0;
-	    seed = rand_seed();
+	    seed = rnd(2796202) + 1;	/* a new start, from ran() itself */
 	}
     } while (!isfloor(_level[index]));
     _level[index] = STAIRS;

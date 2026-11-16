@@ -126,7 +126,8 @@ option()
     wait_for(' ');
     clearok(curscr, TRUE);
     touchwin(stdscr);
-    write_opts(opt_file());		/* remember these settings */
+    if (!rg_playing())			/* a saved game writes no file */
+	write_opts(opt_file());		/* remember these settings */
     after = FALSE;
 }
 
@@ -221,7 +222,7 @@ WINDOW *win;
     {
 	if (c == -1)
 	    continue;
-	else if (c == erasechar())	/* process erase character */
+	else if (c == erasechar() || c == '\b' || c == 0177)	/* erase */
 	{
 	    if (sp > buf)
 	    {
@@ -233,24 +234,14 @@ WINDOW *win;
 	    }
 	    continue;
 	}
-	else if (c == killchar())	/* process kill character */
+	else if (c == killchar() || c == CTRL('U'))	/* kill the line */
 	{
 	    sp = buf;
 	    wmove(win, oy, ox);
 	    continue;
 	}
-	else if (sp == buf)
-	{
-	    if (c == '-' && win != stdscr)
-		break;
-	    else if (c == '~')
-	    {
-		strcpy(buf, home);
-		waddstr(win, home);
-		sp += strlen(home);
-		continue;
-	    }
-	}
+	else if (sp == buf && c == '-' && win != stdscr)
+	    break;
 	if (sp >= &buf[MAXINP] || !(isprint((unsigned char) c) || c == ' '))
 	    putchar(CTRL('G'));
 	else
@@ -261,7 +252,15 @@ WINDOW *win;
     }
     *sp = '\0';
     if (sp > buf)	/* only change option if something has been typed */
-	strucpy(opt, buf, strlen(buf));
+	if (opt == s_save && buf[0] == '~'	/* in the home directory */
+	    && strlen(home) + strlen(buf) < MAXSTR)
+	{
+	    strcpy(prbuf, buf[1] == '/' ? buf + 2 : buf + 1);
+	    strcpy(opt, home);
+	    strcat(opt, prbuf);
+	}
+	else
+	    strucpy(opt, buf, strlen(buf));
     wmove(win, oy, ox);
     waddstr(win, opt);
     waddch(win, '\n');

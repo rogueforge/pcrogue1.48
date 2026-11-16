@@ -20,6 +20,19 @@
 #define COLS		rg_cols		/* the game was started with */
 
 /*
+ * The screen is not drawn while a saved game is played back, and the
+ * keys typed at a prompt are taken as the terminal took them when the
+ * game started (see rg.c)
+ */
+#undef refresh
+#define refresh()	rg_wrefresh(stdscr)
+#define wrefresh(win)	rg_wrefresh(win)
+#undef erasechar
+#define erasechar()	rg_erasechar()
+#undef killchar
+#define killchar()	rg_killchar()
+
+/*
  * procedure declarations
  */
 char	*balloc();

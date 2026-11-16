@@ -1,10 +1,10 @@
 /*
  * save and restore routines
  *
- * The save/restore guts -- a raw, XOR-encrypted memory image from
- * version to sbrk(0), plus the file-tampering checks -- follow BSD rogue
- * 5.2's save.c (see vers.c for version[]/encstr[]).  The save_game()
- * prompt is the A.I. Design one.
+ * A saved game is how the game started and the keys it was played
+ * with: rg.c writes and reads it, and plays it back.  The questions
+ * of a save are the A.I. Design ones (see vers.c for version[] and
+ * encstr[]).
  *
  * @(#)save.c	1.32 (A.I. Design) 12/13/84
  */
@@ -19,13 +19,13 @@ typedef struct stat STAT;
 
 extern char version[], encstr[];
 
-STAT sbuf;			/* stat of the save file, taken when we save */
-
 /*
- * save_game:
- *	Implement the "save game" command
+ * save_it:
+ *	Ask where to save the game, and save it.  save_game() in rg.c,
+ *	the "save game" command, calls this.  A game that is saved ends
+ *	here; return FALSE if it was not.
  */
-save_game()
+save_it()
 {
     register int retcode;
     char savename[MAXSTR];
@@ -40,6 +40,12 @@ save_game()
     retcode = getinfo(savename, MAXSTR - 1);
     if (*savename == 0)
 	strcpy(savename, s_save);
+    else if (savename[0] == '~' && strlen(home) + strlen(savename) < MAXSTR)
+    {
+	strcpy(prbuf, savename[1] == '/' ? savename + 2 : savename + 1);
+	strcpy(savename, home);		/* a file in the home directory */
+	strcat(savename, prbuf);
+    }
     msg("");
     mpos = 0;
     if (retcode != ESCAPE)
@@ -55,11 +61,12 @@ save_game()
 	else if (retcode > 0)
 	    fatal("\nGame saved as %s.", savename);
     }
+    return FALSE;
 }
 
 /*
  * save_ds:
- *	Write the game out as a raw, encrypted memory image (version..sbrk(0)).
+ *	Write the game out to the named file
  */
 save_ds(savename)
 char *savename;
@@ -91,29 +98,26 @@ char *savename;
 
 /*
  * save_file:
- *	Write the game out to an open file as a raw, encrypted memory
- *	image (version..sbrk(0)), and close it.
+ *	Write the game out to an open file, and close it
  */
 save_file(savef)
 register FILE *savef;
 {
     is_saved = TRUE;
     mpos = 0;
-    /*
-     * Record the file's identity for the restore-time tamper check, and
-     * force stdio to allocate its buffer now (before we read sbrk(0)) so
-     * the heap image is stable across the save.
-     */
-    fstat(fileno(savef), &sbuf);
-    fwrite("junk", 1, 5, savef);
-    fseek(savef, 0L, 0);
-    encwrite(version, (unsigned) ((char *) sbrk(0) - version), savef);
+    putc(0, savef);			/* the byte a saved game starts with */
+    if (!rg_save(savef))
+    {
+	fclose(savef);
+	return (-1);
+    }
     if (ferror(savef))
     {
 	fclose(savef);
 	return (-1);
     }
-    fclose(savef);
+    if (fclose(savef) == EOF)
+	return (-1);
     return (1);
 }
 
@@ -130,6 +134,8 @@ auto_save()
 
     for (i = 1; i < NSIG; i++)
 	signal(i, SIG_IGN);
+    if (rg_playing())		/* a file being played back is cut short */
+	rg_refuse("Sorry, saved game was not played back.");
     if (pstats.s_hpt <= 0)
 	s_save[0] = '\0';
     if (s_save[0] != '\0' && (savef = fopen(s_save, "w")) != NULL)
@@ -140,59 +146,47 @@ auto_save()
 
 /*
  * restore:
- *	Restore a saved game from a file, with checks against tampering.
+ *	Read a saved game from a file, with checks against tampering, and
+ *	set it going: return for main() to start the game, which plays
+ *	the saved keys back to it.
  */
 restore(savefile)
 char *savefile;
 {
     register int inf;
-    int syml, scfd;
+    int syml;
     STAT sbuf2;
-    char vbuf[MAXSTR];
+    char vbuf[MAXSTR], name[MAXSTR];
 
-    if ((inf = open(savefile, 0)) < 0)
-	fatal("%s not found\n", savefile);
-    fstat(inf, &sbuf2);
-    syml = islink(savefile);
-    /*
-     * unlink now so the game can't be restarted from the same file
-     */
-#ifdef WIZARD
-    if (!wizard)
-#endif
-	if (unlink(savefile) < 0)
-	    fatal("Cannot unlink %s\n", savefile);
-
-    encread(vbuf, strlen(version) + 1, inf);
-    if (strcmp(vbuf, version) != 0)
-	fatal("Sorry, the saved game is out of date.\n");
-
-    scfd = sc_fd;		/* the image holds the saving game's score fd */
-    brk(version + sbuf2.st_size);
-    lseek(inf, 0L, 0);
-    encread(version, (unsigned) sbuf2.st_size, inf);
-    sc_fd = scfd;
-    /*
-     * leave inf open so we keep a hold of the (unlinked) inode
-     */
-
-    /*
-     * The image just read put back the save-time sbuf; make sure this is
-     * still the same untouched, unlinked file.
-     */
-#ifdef WIZARD
-    if (!wizard)
-#endif
+    if (strlen(savefile) >= sizeof name)
+	rg_refuse("Sorry, the name of the saved game is too long.");
+    strcpy(name, savefile);		/* -r gives s_save, which is read */
+    if ((inf = open(name, 0)) < 0)
     {
-	if (0 && (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev))
-	    fatal("Sorry, the saved game is not in the same file.\n");
-	if (sbuf2.st_ctime - sbuf.st_ctime > 15)
-	    noscore = TRUE;
-	if (sbuf2.st_nlink != 1 || syml)
-	    fatal("Cannot restore from a linked file\n");
+	sprintf(vbuf, "%.*s not found", MAXSTR - 11, name);
+	rg_refuse(vbuf);
     }
-    mpos = 0;
-    dnum = rand_seed();		/* a little tougher on cheaters */
+    fstat(inf, &sbuf2);
+    syml = islink(name);
+    if (read(inf, vbuf, 1) != 1 || vbuf[0] != 0)	/* the byte it starts with */
+	rg_refuse("Sorry, saved game is damaged.");
+    if (encread(vbuf, strlen(version) + 1, inf) != strlen(version) + 1
+	|| strcmp(vbuf, version) != 0)
+	rg_refuse("Sorry, the saved game is out of date.");
+    lseek(inf, 1L, 0);
+    if (!rg_load(inf, (long) sbuf2.st_size - 1))
+	exit(1);
+    /*
+     * The file is used up once it has been played back: keep it open
+     * until then, and refuse a copy of it under another name.
+     */
+#ifdef WIZARD
+    if (!wizard)
+#endif
+	if ((sbuf2.st_nlink != 1 || syml) && !rg_checking())
+	    rg_refuse("Cannot restore from a linked file");
+    if (!rg_play(name, inf, sbuf2.st_mtime))
+	exit(1);
 }
 
 /*
@@ -252,7 +246,7 @@ int inf;
     if (got < 0 || rd == 0)
 	return (got);
     ep = encstr;
-    while (size--)
+    for (size = rd; size > 0; size--)
     {
 	*start++ ^= *ep++;
 	if (*ep == '\0')

@@ -187,18 +187,25 @@ rdkey()
 readchar()
 {
     register int ch;
+    char c;
 
     if (*type_ahead)
 	return (*type_ahead++);
-    /*
-     * Flush pending output before we block: 4.3 getch() does not
-     * refresh (the PC drew to screen memory instantly and never
-     * needed to).
-     */
-    keep_scr();
-    refresh();
-    while ((ch = key_trans(rdkey())) > 0377)
+    if (rg_replay(&c))			/* a key of a saved game */
+	ch = (unsigned char) c;
+    else
+    {
+	/*
+	 * Flush pending output before we block: 4.3 getch() does not
+	 * refresh (the PC drew to screen memory instantly and never
+	 * needed to).
+	 */
 	keep_scr();
+	refresh();
+	while ((ch = key_trans(rdkey())) > 0377)
+	    keep_scr();
+	rg_key(ch);
+    }
     if (ch == ESCAPE)
 	count = 0;
     return (ch);
