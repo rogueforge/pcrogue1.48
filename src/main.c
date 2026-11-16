@@ -18,6 +18,8 @@
 #include <curses.h>
 #include <signal.h>
 #include <pwd.h>
+#include <errno.h>
+#include <sys/wait.h>
 #include "rogue.h"
 
 #define is_key(s) ((*s == '-') || (*s == '/'))
@@ -296,7 +298,7 @@ shell()
 
 	signal(SIGINT, SIG_IGN);
 	signal(SIGQUIT, SIG_IGN);
-	while (wait(&ret_status) != pid)
+	while (waitpid(pid, &ret_status, 0) != pid && errno != ECHILD)
 	    continue;
 	signal(SIGINT, quit);
 	signal(SIGQUIT, endit);
