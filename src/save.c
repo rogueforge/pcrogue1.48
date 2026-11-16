@@ -129,23 +129,17 @@ register FILE *savef;
 
 /*
  * auto_save:
- *	The terminal has gone away: save the game in the default save
- *	file, without asking, and leave.  A game that is over, or a
- *	hero with no hit points left, is not saved.
+ *	The terminal has gone away: leave without saving the game.  A
+ *	game is saved only when the player asks for it, with S.
  */
 auto_save()
 {
-    register FILE *savef;
     register int i;
 
     for (i = 1; i < NSIG; i++)
 	signal(i, SIG_IGN);
     if (rg_playing())		/* a file being played back is cut short */
 	rg_refuse("Sorry, saved game was not played back.");
-    if (pstats.s_hpt <= 0)
-	s_save[0] = '\0';
-    if (s_save[0] != '\0' && (savef = fopen(s_save, "w")) != NULL)
-	save_file(savef);
     endwin();
     exit(1);
 }

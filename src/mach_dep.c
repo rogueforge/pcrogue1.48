@@ -190,7 +190,7 @@ int k;
 /*
  * rdkey:
  *	Read a key from the terminal.  If there is nothing more to read
- *	there, because the terminal has gone away, save the game.
+ *	there, because the terminal has gone away, leave the game.
  */
 rdkey()
 {
