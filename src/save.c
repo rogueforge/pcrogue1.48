@@ -167,12 +167,12 @@ char *savefile;
     if (strlen(savefile) >= sizeof name)
 	rg_refuse("Sorry, the name of the saved game is too long.");
     strcpy(name, savefile);		/* -r gives s_save, which is read */
-    if ((inf = open(name, 0)) < 0)
+    if ((inf = open(name, O_RDONLY|O_NONBLOCK)) < 0
+	|| fstat(inf, &sbuf2) < 0)
     {
 	sprintf(vbuf, "%.*s not found", MAXSTR - 11, name);
 	rg_refuse(vbuf);
     }
-    fstat(inf, &sbuf2);
     syml = islink(name);
     if (read(inf, vbuf, 1) != 1 || vbuf[0] != 0)	/* the byte it starts with */
 	rg_refuse("Sorry, saved game is damaged.");
