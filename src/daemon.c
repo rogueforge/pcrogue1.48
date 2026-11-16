@@ -62,7 +62,8 @@ int (*func)(), arg;
 {
     register struct delayed_action *dev;
 
-    dev = d_slot();
+    if ((dev = d_slot()) == NULL)
+	return;
     dev->d_func = func;
     dev->d_arg = arg;
     dev->d_time = DAEMON;
@@ -96,7 +97,8 @@ int (*func)(), arg, time;
 {
     register struct delayed_action *wire;
 
-    wire = d_slot();
+    if ((wire = d_slot()) == NULL)
+	return;
     wire->d_func = func;
     wire->d_arg = arg;
     wire->d_time = time;
