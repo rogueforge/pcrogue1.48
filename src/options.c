@@ -125,6 +125,7 @@ option()
     wrefresh(hw);
     wait_for(' ');
     clearok(curscr, TRUE);
+    touchwin(stdscr);
     write_opts(opt_file());		/* remember these settings */
     after = FALSE;
 }
