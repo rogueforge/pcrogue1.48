@@ -406,6 +406,7 @@ total_winner()
     struct sigaction sa, ohup, oterm;
 
     s_save[0] = '\0';			/* the game is over: nothing to save */
+    signal(SIGQUIT, SIG_IGN);		/* ^\ no longer ends it unscored */
     clear();
 #ifdef MINROG
     if (!terse)
