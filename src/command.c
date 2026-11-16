@@ -253,7 +253,7 @@ execcom()
 		    : "Goodie, I can use big words again!");
 	    when 'F': after = FALSE; do_macro(macro, MACROSZ);
 	    when CTRL('F'): after = FALSE; type_ahead = macro;
-	    when CTRL('R'): after = FALSE; msg(huh);
+	    when CTRL('R'): after = FALSE; msg("%s", huh);
 	    when 'v':
 		after = FALSE;
 		msg("Rogue version %d.%d (Mr. Mctesq was here)", revno, verno);
