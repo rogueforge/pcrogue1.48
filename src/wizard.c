@@ -92,6 +92,22 @@ create_obj()
     mpos = 0;
     msg("which %c do you want? (0-f)", obj->o_type);
     obj->o_which = (isdigit((ch = readchar())) ? ch - '0' : ch - 'a' + 10);
+    switch (obj->o_type)
+    {
+	when POTION: bless = MAXPOTIONS;
+	when SCROLL: bless = MAXSCROLLS;
+	when RING: bless = MAXRINGS;
+	when STICK: bless = MAXSTICKS;
+	when WEAPON: bless = MAXWEAPONS;
+	when ARMOR: bless = MAXARMORS;
+	otherwise: bless = 16;
+    }
+    if (obj->o_which < 0 || obj->o_which >= bless)
+    {
+	msg("there is no such thing");
+	discard(obj);
+	return;
+    }
     obj->o_group = 0;
     obj->o_count = 1;
     obj->o_damage = obj->o_hurldmg = "0d0";
