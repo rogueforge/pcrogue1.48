@@ -268,12 +268,6 @@ eat()
 	msg("ugh, you would get ill if you ate that");
 	return;
     }
-    inpack--;
-    if (--obj->o_count < 1)
-    {
-	detach(pack, obj);
-	discard(obj);
-    }
     if (food_left < 0)
 	food_left = 0;
     if (food_left > (STOMACHSIZE - 20))
@@ -296,6 +290,12 @@ eat()
 	    msg("yum, that tasted good");
     if (no_command)
 	msg("You feel bloated and fall asleep");
+    inpack--;
+    if (--obj->o_count < 1)
+    {
+	detach(pack, obj);
+	discard(obj);
+    }
 }
 
 /*
