@@ -359,6 +359,8 @@ char *name;
     bolt.o_damage = bolt.o_hurldmg = "6d6";
     bolt.o_hplus = 30;
     bolt.o_dplus = 0;
+    bolt.o_flags = 0;
+    bolt.o_enemy = 0;
     w_names[FLAME] = name;
     switch (dir->y + dir->x)
     {
