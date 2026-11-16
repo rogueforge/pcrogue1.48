@@ -285,6 +285,8 @@ coord *ee;
 	 * get a valid random move
 	 */
 	rndmove(tp, &ch_ret);
+	if (moat(ch_ret.y, ch_ret.x) != NULL)
+	    ch_ret = *er;
 	dist = DISTANCE(ch_ret.y, ch_ret.x, ee->y, ee->x);
 	/*
 	 * Small chance that it will become un-confused
@@ -335,6 +337,8 @@ coord *ee;
 			if (obj != NULL && obj->o_which == S_SCARE)
 			    continue;
 		    }
+		    if (moat(y, x) != NULL)
+			continue;
 		    /*
 		     * If we didn't find any scrolls at this place or it
 		     * wasn't a scare scroll, then this place counts
