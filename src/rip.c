@@ -30,6 +30,7 @@ char monst;
     register int rank = 0;
     char *why = NULL;
     struct rlimit lim;
+    sigset_t set, oset;
 #endif
 
     norec = !rg_result(amount, flags, monst);
@@ -72,9 +73,12 @@ char monst;
     if (rank > 0 && (getrlimit(RLIMIT_FSIZE, &lim) != 0
 	|| lim.rlim_cur >= sizeof top_ten))
     {
+	sigfillset(&set);
+	sigprocmask(SIG_BLOCK, &set, &oset);
 	lseek(sc_fd, 0L, 0);
 	put_scores(top_ten);
 	ftruncate(sc_fd, lseek(sc_fd, 0L, 1));
+	sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
     }
     unlock_score();
     pr_scores(rank, top_ten);
