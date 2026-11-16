@@ -309,26 +309,34 @@ register char *str;
 		else				/* string option */
 		{
 		    register char *start;
+		    char rest[MAXSTR];
 		    /*
 		     * Skip to start of string value
 		     */
 		    for (str = sp + 1; *str == '='; str++)
 			continue;
+		    start = str;
 		    if (*str == '~')
-		    {
-			strcpy((char *) op->o_opt, home);
-			start = (char *) op->o_opt + strlen(home);
 			while (*++str == '/')
 			    continue;
-		    }
-		    else
-			start = (char *) op->o_opt;
 		    /*
 		     * Skip to end of string value
 		     */
 		    for (sp = str + 1; *sp && *sp != ','; sp++)
 			continue;
-		    strucpy(start, str, sp - str);
+		    /*
+		     * A ~ at the start is the home directory, if the two fit
+		     */
+		    strucpy((char *) op->o_opt, start, sp - start);
+		    if (*start == '~')
+		    {
+			strucpy(rest, str, sp - str);
+			if (strlen(home) + strlen(rest) < MAXSTR)
+			{
+			    strcpy((char *) op->o_opt, home);
+			    strcat((char *) op->o_opt, rest);
+			}
+		    }
 		}
 		break;
 	    }
