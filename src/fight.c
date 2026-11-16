@@ -53,7 +53,7 @@ bool thrown;
 	    thunk(weap, mname, "hits", "hit");
 	else
 	    hit(NULL, mname);
-	if (weap->o_type == POTION)
+	if (weap != NULL && weap->o_type == POTION)
 	{
 	    th_effect(weap, tp);
 	    if (!thrown)
