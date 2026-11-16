@@ -148,7 +148,8 @@ wanderer()
 	if ((rp = &rooms[i]) == proom)
 	    continue;
 	rnd_pos(rp, &cp);
-    } while (!(rp != proom && step_ok(winat(cp.y, cp.x))));
+    } while (!(rp != proom && moat(cp.y, cp.x) == NULL
+	&& step_ok(winat(cp.y, cp.x))));
     new_monster(tp, randmonster(TRUE), &cp);
 #ifdef TEST
     if (bailout && me())
@@ -360,7 +361,7 @@ coord *cp;
 	    /*
 	     * Or anything else nasty
 	     */
-	    if (step_ok(ch = winat(y, x)))
+	    if (moat(y, x) == NULL && step_ok(ch = winat(y, x)))
 	    {
 		if (ch == SCROLL && find_obj(y, x)->o_which == S_SCARE)
 		    continue;
