@@ -80,10 +80,10 @@ setup()
 	maxrow = 22;
     expert = terse;		/* seed the live terse toggle from the option */
     /*
-     * Take an interrupt (CTRL-BREAK on the PC) as a request to quit.
+     * Ignore an interrupt (CTRL-BREAK on the PC): Q quits.
      */
     signal(SIGHUP, auto_save);
-    signal(SIGINT, quit);
+    signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, endit);
     crmode();				/* cbreak mode */
     noecho();				/* echo off */
