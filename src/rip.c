@@ -213,7 +213,8 @@ struct sc_ent *top10;
 	    else
 		yellow();
 	}
-	if (top10->sc_gold <= 0)
+	if (top10->sc_gold <= 0 || top10->sc_rank < 1 || top10->sc_rank > 21
+	    || top10->sc_fate < 0 || top10->sc_fate > 0377)
 	    break;
 	curl = 4 + ((COLS == 40) ? (i * 2) : i);
 	move(curl, 0);
