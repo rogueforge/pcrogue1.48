@@ -43,9 +43,12 @@ char monst;
 	if (noscore != TRUE && !lock_score())
 	    why = "was kept locked";
 	lseek(sc_fd, 0L, 0);
-	get_scores(top_ten);
-
-	if (noscore != TRUE && why == NULL)
+	if (get_scores(top_ten) < 0)
+	{
+	    if (noscore != TRUE)
+		why = "could not be read";
+	}
+	else if (noscore != TRUE && why == NULL)
 	{
 	    strncpy(his_score.sc_name, whoami, sizeof his_score.sc_name - 1);
 	    his_score.sc_name[sizeof his_score.sc_name - 1] = '\0';
@@ -154,7 +157,8 @@ unlock_score()
 
 /*
  * get_scores:
- *	Read the top ten from the score file.
+ *	Read the top ten from the score file.  Return -1 if the file
+ *	could not be read.
  */
 get_scores(top10)
 struct sc_ent *top10;
@@ -165,6 +169,12 @@ struct sc_ent *top10;
     {
 	if (retcode > 0)
 	    retcode = read(sc_fd, &top10[n], sizeof(struct sc_ent));
+	if (retcode < 0)
+	{
+	    for (n = 0; n < TOPSCORES; n++)
+		top10[n].sc_gold = 0;
+	    return (-1);
+	}
 	if (retcode != sizeof(struct sc_ent))
 	    retcode = 0;
 	else if (top10[n].sc_gold > 0
@@ -174,6 +184,7 @@ struct sc_ent *top10;
     }
     while (n < TOPSCORES)
 	top10[n++].sc_gold = 0;
+    return (0);
 }
 
 /*
