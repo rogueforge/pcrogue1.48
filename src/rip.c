@@ -74,6 +74,7 @@ char monst;
     {
 	lseek(sc_fd, 0L, 0);
 	put_scores(top_ten);
+	ftruncate(sc_fd, lseek(sc_fd, 0L, 1));
     }
     unlock_score();
     pr_scores(rank, top_ten);
@@ -151,15 +152,21 @@ unlock_score()
 get_scores(top10)
 struct sc_ent *top10;
 {
-    register int i, retcode = 1;
+    register int i, n, retcode = 1;
 
-    for (i = 0; i < TOPSCORES; i++, top10++)
+    for (i = n = 0; i < TOPSCORES; i++)
     {
 	if (retcode > 0)
-	    retcode = read(sc_fd, top10, sizeof(struct sc_ent));
-	if (retcode <= 0)
-	    top10->sc_gold = 0;
+	    retcode = read(sc_fd, &top10[n], sizeof(struct sc_ent));
+	if (retcode != sizeof(struct sc_ent))
+	    retcode = 0;
+	else if (top10[n].sc_gold > 0
+	    && top10[n].sc_rank >= 1 && top10[n].sc_rank <= 21
+	    && top10[n].sc_fate >= 0 && top10[n].sc_fate <= 0377)
+		n++;
     }
+    while (n < TOPSCORES)
+	top10[n++].sc_gold = 0;
 }
 
 /*
