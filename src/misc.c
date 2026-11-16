@@ -245,7 +245,7 @@ register int y, x;
 	if (op->o_pos.y == y && op->o_pos.x == x)
 	    return op;
 #ifdef DEBUG
-    debug(sprintf(prbuf, "Non-object %c %d,%d", chat(y, x), y, x));
+    debug("Non-object %c %d,%d", chat(y, x), y, x);
     return NULL;
 #else
     /* NOTREACHED */
