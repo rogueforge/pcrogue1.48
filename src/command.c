@@ -283,10 +283,33 @@ execcom()
 		clearok(curscr, TRUE);
 		wrefresh(curscr);
 #ifdef WIZARD
-	    when 'C': after = FALSE; create_obj();
+	    when CTRL('P'):
+		after = FALSE;
+		if (wizard)
+		{
+		    wizard = FALSE;
+		    turn_see(TRUE);
+		    msg("not wizard any more");
+		}
+		else if (wizard = rg_passwd())
+		{
+		    noscore = TRUE;
+		    turn_see(FALSE);
+		    msg("you are suddenly as smart as Ken Arnold in dungeon #%d",
+			dnum);
+		}
+		else
+		    msg("sorry");
 #endif
 	    otherwise:
 		after = FALSE;
+#ifdef WIZARD
+		if (wizard && ch == 'C')
+		{
+		    create_obj();
+		    break;
+		}
+#endif
 		save_msg = FALSE;
 		msg("illegal command '%s'", unctrl(ch));
 		count = 0;

@@ -207,7 +207,6 @@ teleport()
     return rm;
 }
 
-#ifdef UNIX
 #ifdef WIZARD
 /*
  * passwd:
@@ -221,20 +220,21 @@ passwd()
     msg("wizard's Password:");
     mpos = 0;
     sp = buf;
-    while ((c = getchar()) != '\n' && c != '\r' && c != ESCAPE)
-	if (c == _tty.sg_kill)
+    while ((c = readchar()) != '\n' && c != '\r' && c != ESCAPE)
+	if (c == killchar() || c == CTRL('U'))
 	    sp = buf;
-	else if (c == _tty.sg_erase && sp > buf)
-	    sp--;
-	else
+	else if (c == erasechar() || c == '\b' || c == 0177)
+	{
+	    if (sp > buf)
+		sp--;
+	}
+	else if (sp < &buf[MAXSTR - 1])
 	    *sp++ = c;
     if (sp == buf)
 	return FALSE;
     *sp = '\0';
-    return (strcmp(PASSWD, crypt(buf, "mT")) == 0);
+    return ((sp = crypt(buf, "mT")) != NULL && strcmp(PASSWD, sp) == 0);
 }
-
-#endif
 #endif
 
 #ifdef WIZARD

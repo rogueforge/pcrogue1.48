@@ -51,8 +51,9 @@
 #define GNAMES		whoami, fruit, s_menu, macro
 #define GMAXNAME	50		/* the longest a name can be */
 
-/* The wizard, in a game built with WIZARD: it has no password */
+/* The wizard, in a game built with WIZARD, who gives a password */
 #ifdef WIZARD
+#define GMASTER			/* PASSWD and passwd() are the game's */
 #define GWIZARD		wizard
 #define GSETWIZARD(w)	(wizard = (w))
 #else
@@ -200,7 +201,8 @@ unsigned long amount;
  *			gives rg_key() each key it reads from the player;
  *			getkey() does the same for getinfo()
  *	get_prefix()	tells rg_safe() when it is about to read a
- *			command; S is save_game()
+ *			command; S is save_game(), and in a WIZARD build
+ *			^P asks rg_passwd() for the wizard's password
  *	save.c		save_file() writes a game with rg_save(), and
  *			restore() reads one with rg_load(), asks
  *			rg_checking() whether it is a record, and starts

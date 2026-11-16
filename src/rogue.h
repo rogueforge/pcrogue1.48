@@ -22,6 +22,7 @@
 #endif
 #define SAVEFILE  "rogue.save"		/* in the player's home directory */
 #define ENVFILE	  ".rogueopts"		/* ditto */
+#define PASSWD	  "mTsdVv0Uvy4xY"	/* the wizard's, as crypt() gives it */
 #define MACROSZ 41
 
 #define ifterse0 ifterse
