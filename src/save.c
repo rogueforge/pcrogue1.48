@@ -250,7 +250,7 @@ int inf;
     for (rd = 0; rd < size; rd += got)
 	if ((got = read(inf, start + rd, size - rd)) <= 0)
 	    break;
-    if (rd == 0)
+    if (got < 0 || rd == 0)
 	return (got);
     ep = encstr;
     while (size--)
