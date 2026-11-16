@@ -173,7 +173,8 @@ do_zap()
 			    rm = rnd_room();
 			    new_yx = tp->t_pos;
 			    rnd_pos(&rooms[rm], &new_yx);
-			} while (!(isfloor(winat(new_yx.y, new_yx.x))));
+			} while (!(isfloor(winat(new_yx.y, new_yx.x))
+			    && !ce(new_yx, hero)));
 			tp->t_pos = new_yx;
 			if (see_monst(tp))
 			    mvaddch(tp->t_pos.y, tp->t_pos.x, tp->t_disguise);
