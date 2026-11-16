@@ -13,6 +13,8 @@
 #include <signal.h>
 #include <time.h>
 #include <sys/file.h>
+#include <sys/types.h>
+#include <sys/stat.h>
 #include <fcntl.h>
 #include "rogue.h"
 
@@ -33,12 +35,18 @@ int	sc_fd = -1;			/* open score file, or -1 */
 open_score()
 {
     register int i;
+    struct stat sbuf, sbuf2;
 
     while ((i = open("/dev/null", O_RDWR)) >= 0 && i < 3)
 	continue;
     if (i >= 3)
 	close(i);
-    if ((sc_fd = open(s_score, 2)) >= 0 && sc_fd < 3)
+    if (lstat(s_score, &sbuf) < 0 || (sbuf.st_mode & S_IFMT) != S_IFREG
+	|| sbuf.st_nlink != 1)
+	    sc_fd = -1;
+    else if ((sc_fd = open(s_score, O_RDWR|O_NONBLOCK|O_NOFOLLOW)) >= 0
+	&& (sc_fd < 3 || fstat(sc_fd, &sbuf2) < 0
+	|| sbuf2.st_dev != sbuf.st_dev || sbuf2.st_ino != sbuf.st_ino))
     {
 	close(sc_fd);
 	sc_fd = -1;
