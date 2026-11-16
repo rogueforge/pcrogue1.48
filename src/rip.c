@@ -9,6 +9,7 @@
 #include <time.h>
 #include <signal.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <sys/time.h>
 #include <sys/resource.h>
 #include "rogue.h"
@@ -387,12 +388,22 @@ register char monst;
  * total_winner:
  *	Code for a winner
  */
+int endsig;
+
+static void
+endwait(sig)
+int sig;
+{
+    endsig = sig;
+}
+
 total_winner()
 {
     register THING *obj;
     register int worth;
     register byte c;
     register int oldpurse;
+    struct sigaction sa, ohup, oterm;
 
     s_save[0] = '\0';			/* the game is over: nothing to save */
     clear();
@@ -423,7 +434,19 @@ total_winner()
 #endif MINROG
     mvaddstr(LINES - 1, 0, "--Press space to continue--");
     refresh();
+    sa.sa_handler = endwait;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGHUP, &sa, &ohup);
+    sigaction(SIGTERM, &sa, &oterm);
     rg_space();
+    sigaction(SIGHUP, &ohup, NULL);
+    sigaction(SIGTERM, &oterm, NULL);
+    if (endsig != 0)
+    {
+	close(0);
+	open("/dev/null", O_RDONLY);
+    }
     clear();
     mvaddstr(0, 0, "   Worth  Item");
     oldpurse = purse;
