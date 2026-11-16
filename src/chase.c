@@ -18,22 +18,30 @@ coord ch_ret;				/* Where chasing takes you */
 runners()
 {
     register THING *tp;
+    register THING *ntp;
     register int dist;
 
-    for (tp = mlist; tp != NULL; tp = next(tp))
+    for (tp = mlist; tp != NULL; tp = ntp)
     {
+	ntp = next(tp);
 	if (!on(*tp, ISHELD) && on(*tp, ISRUN))
 	{
 	    dist = DISTANCE(hero.y, hero.x, tp->t_pos.y, tp->t_pos.x);
 	    if (!(on(*tp, ISSLOW) || (tp->t_type == 'S' && dist > 3))
 		|| tp->t_turn)
-		do_chase(tp);
+		if (do_chase(tp) == -1)
+		    continue;
+	    ntp = next(tp);
 	    if (on(*tp, ISHASTE))
-		do_chase(tp);
+		if (do_chase(tp) == -1)
+		    continue;
+	    ntp = next(tp);
 	    dist = DISTANCE(hero.y, hero.x, tp->t_pos.y, tp->t_pos.x);
 	    if (on(*tp, ISFLY) && dist > 3)
-		do_chase(tp);
+		if (do_chase(tp) == -1)
+		    continue;
 	    tp->t_turn ^= TRUE;
+	    ntp = next(tp);
 	}
     }
 }
@@ -60,7 +68,7 @@ THING *th;
     if (th->t_dest != &hero)	/* Find room of chasee */
 	ree = roomin(th->t_dest);
     if (ree == NULL)
-	return;
+	return 0;
     /*
      * We don't count doors as inside rooms for this routine
      */
@@ -111,7 +119,7 @@ over:
 	    delta.x = sign(hero.x - th->t_pos.x);
 	    fire_bolt(&th->t_pos, &delta,
 		th->t_type == 'D' ? "flame" : "frost");
-	    return;
+	    return 0;
 	}
     }
     /*
@@ -122,8 +130,7 @@ over:
     chase(th, &this);
     if (ce(ch_ret, hero))
     {
-	attack(th);
-	return;
+	return attack(th);
     }
     else if (ce(ch_ret, *th->t_dest))
     {
@@ -143,7 +150,7 @@ over:
 	    }
     }
     if (th->t_type == 'F')
-	return;
+	return 0;
     /*
      * If the chasing thing moved, update the screen
      */
@@ -164,7 +171,7 @@ over:
 	if ((th->t_room = roomin(&ch_ret)) == NULL)
 	{
 	    th->t_room = oroom;
-	    return;
+	    return 0;
 	}
 	if (oroom != th->t_room)
 	    th->t_dest = find_dest(th);
@@ -187,6 +194,7 @@ over:
     if (th->t_oldch == FLOOR && oroom->r_flags & ISDARK)
 	th->t_oldch = ' ';
     standend();
+    return 0;
 }
 
 /*
