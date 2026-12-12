@@ -234,6 +234,11 @@ readchar()
 }
 
 /*
+ * The strictest alignment of anything newmem() hands out
+ */
+#define MEMALIGN	sizeof (union { long l; double d; char *p; })
+
+/*
  * newmem:
  *	memory allocater
  *	- motto: allocate or die trying
@@ -244,12 +249,17 @@ unsigned nbytes;
 int clrflag;
 {
     register char *newaddr;
+    register unsigned pad;
 
+    /*
+     * Start the block where a long, a double or a pointer can go
+     */
+    pad = (unsigned) ((unsigned long) sbrk(0) % MEMALIGN);
+    if (pad != 0 && sbrk(MEMALIGN - pad) == (char *) -1)
+	fatal("No Memory");
     newaddr = sbrk(nbytes);
     if (newaddr == (char *) -1)
 	fatal("No Memory");
     end_mem = newaddr + nbytes;
-    if ((unsigned) end_mem & 1)
-	end_mem = sbrk(1);
     return (newaddr);
 }
