@@ -32,6 +32,7 @@ char monst;
     char *why = NULL;
     struct rlimit lim;
     sigset_t set, oset;
+    void (*oint)(), (*oquit)();
 #endif
 
     norec = !rg_result(amount, flags, monst);
@@ -41,6 +42,8 @@ char monst;
 
     if (sc_fd >= 0)
     {
+	oint = signal(SIGINT, SIG_IGN);
+	oquit = signal(SIGQUIT, SIG_IGN);
 	if (noscore != TRUE && !lock_score())
 	    why = "was kept locked";
 	lseek(sc_fd, 0L, 0);
@@ -70,6 +73,8 @@ char monst;
 	    sigprocmask(SIG_SETMASK, &oset, (sigset_t *) NULL);
 	}
 	unlock_score();
+	signal(SIGINT, oint);
+	signal(SIGQUIT, oquit);
     }
     if (amount || flags || monst)
     {
